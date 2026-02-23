@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDETAI – Student Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--p:#6c63ff;--blue:#4facfe;--green:#00d4aa;--orange:#ff9a3c;--red:#ff6b6b;--yellow:#ffd93d;--pink:#f093fb;--bg:#f0f4ff;--bg3:#f8f9ff;--card:#fff;--border:#e8ecff;--text:#1a1a2e;--muted:#6b7280;--sh:0 4px 24px rgba(108,99,255,0.10);--shl:0 12px 48px rgba(108,99,255,0.18);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--p);border-radius:2px;}
+
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;background:linear-gradient(160deg,#f0f4ff,#e8f0fe,#fdf0ff);position:relative;overflow:hidden;}
+.lb{position:absolute;border-radius:50%;filter:blur(60px);}
+.lb1{width:400px;height:400px;background:rgba(108,99,255,0.1);top:-80px;left:-80px;}
+.lb2{width:350px;height:350px;background:rgba(0,212,170,0.08);bottom:-50px;right:-50px;}
+.login-box{background:#fff;border:1.5px solid var(--border);border-radius:24px;padding:2.5rem;width:400px;position:relative;z-index:2;box-shadow:var(--shl);}
+.login-logo{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;background:linear-gradient(135deg,var(--p),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:0.25rem;}
+.login-sub{font-size:0.82rem;color:var(--muted);margin-bottom:2rem;}
+.login-box label{display:block;font-size:0.75rem;font-weight:700;color:var(--muted);margin-bottom:0.35rem;text-transform:uppercase;letter-spacing:0.5px;}
+.login-box input{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:10px;padding:0.75rem 1rem;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.2s;margin-bottom:1rem;}
+.login-box input:focus{border-color:var(--p);background:#fff;}
+.login-btn{width:100%;background:linear-gradient(135deg,var(--p),var(--blue));color:#fff;padding:0.85rem;border:none;border-radius:50px;font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:800;cursor:pointer;transition:all 0.3s;box-shadow:0 5px 15px rgba(108,99,255,0.3);}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(108,99,255,0.4);}
+.login-err{color:var(--red);font-size:0.8rem;margin-top:0.5rem;display:none;text-align:center;}
+.login-back{text-align:center;margin-top:1.25rem;font-size:0.8rem;color:var(--muted);}
+.login-back a{color:var(--p);font-weight:700;text-decoration:none;}
+.demo-hint{background:rgba(108,99,255,0.06);border:1px solid rgba(108,99,255,0.15);border-radius:8px;padding:0.65rem 0.9rem;font-size:0.75rem;color:var(--muted);margin-top:0.75rem;text-align:center;}
+
+/* DASHBOARD */
+#dashboard{display:none;}
+.top-nav{background:#fff;border-bottom:1.5px solid var(--border);padding:0.85rem 2rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 15px rgba(108,99,255,0.07);}
+.top-logo{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;background:linear-gradient(135deg,var(--p),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.top-right{display:flex;align-items:center;gap:1rem;}
+.user-chip{display:flex;align-items:center;gap:0.6rem;background:var(--bg3);border:1.5px solid var(--border);border-radius:50px;padding:0.45rem 1rem;font-size:0.82rem;font-weight:600;}
+.user-av{width:28px;height:28px;background:linear-gradient(135deg,var(--p),var(--blue));border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:0.72rem;}
+.logout-btn{background:none;border:1.5px solid var(--border);border-radius:50px;padding:0.45rem 1rem;font-size:0.78rem;font-weight:700;color:var(--muted);cursor:pointer;transition:all 0.2s;}
+.logout-btn:hover{border-color:var(--red);color:var(--red);}
+.main{max-width:1100px;margin:0 auto;padding:2rem;}
+
+/* TABS */
+.tabs{display:flex;gap:0.5rem;margin-bottom:2rem;background:#fff;border:1.5px solid var(--border);border-radius:50px;padding:0.35rem;width:fit-content;}
+.tab{padding:0.55rem 1.3rem;border-radius:50px;font-size:0.83rem;font-weight:700;cursor:pointer;transition:all 0.2s;color:var(--muted);border:none;background:none;}
+.tab.active{background:linear-gradient(135deg,var(--p),var(--blue));color:#fff;box-shadow:0 4px 12px rgba(108,99,255,0.3);}
+
+/* SECTION */
+.section{display:none;}.section.active{display:block;}
+.section-title{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:0.35rem;}
+.section-sub{color:var(--muted);font-size:0.88rem;margin-bottom:1.75rem;}
+
+/* SCHEDULE CARDS */
+.schedule-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.2rem;}
+.class-card{background:#fff;border:1.5px solid var(--border);border-radius:16px;overflow:hidden;transition:all 0.3s;box-shadow:var(--sh);}
+.class-card:hover{transform:translateY(-4px);box-shadow:var(--shl);}
+.class-top{padding:1.1rem 1.25rem;border-bottom:1.5px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;}
+.class-module{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:800;margin-bottom:0.2rem;}
+.class-topic{font-size:0.78rem;color:var(--muted);}
+.class-status{padding:0.2rem 0.65rem;border-radius:50px;font-size:0.68rem;font-weight:700;white-space:nowrap;}
+.s-upcoming{background:rgba(108,99,255,0.1);color:var(--p);}
+.s-live{background:rgba(255,107,107,0.12);color:var(--red);animation:pulse 1.5s ease-in-out infinite;}
+.s-completed{background:rgba(0,212,170,0.1);color:var(--green);}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.6;}}
+.class-body{padding:1.1rem 1.25rem;}
+.class-detail{display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;margin-bottom:0.5rem;color:var(--muted);}
+.class-detail:last-child{margin-bottom:0;}
+.class-detail strong{color:var(--text);}
+.meet-btn{display:flex;align-items:center;justify-content:center;gap:0.5rem;background:linear-gradient(135deg,#1a73e8,#0d47a1);color:#fff;padding:0.65rem;border-radius:10px;font-weight:700;font-size:0.82rem;text-decoration:none;transition:all 0.3s;margin-top:0.85rem;box-shadow:0 4px 12px rgba(26,115,232,0.25);}
+.meet-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(26,115,232,0.35);}
+.meet-btn.disabled{background:rgba(0,0,0,0.06);color:var(--muted);cursor:not-allowed;transform:none;box-shadow:none;}
+.no-classes{text-align:center;padding:3rem;color:var(--muted);}
+.no-classes .icon{font-size:3rem;margin-bottom:1rem;}
+
+/* PROFILE */
+.profile-card{background:#fff;border:1.5px solid var(--border);border-radius:20px;padding:2rem;box-shadow:var(--sh);max-width:560px;}
+.profile-av-big{width:72px;height:72px;background:linear-gradient(135deg,var(--p),var(--blue));border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;margin-bottom:1.25rem;}
+.profile-name{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:0.2rem;}
+.profile-badge{display:inline-flex;align-items:center;gap:0.4rem;background:rgba(108,99,255,0.1);color:var(--p);border:1px solid rgba(108,99,255,0.2);padding:0.2rem 0.75rem;border-radius:50px;font-size:0.72rem;font-weight:700;margin-bottom:1.25rem;}
+.profile-rows{display:flex;flex-direction:column;gap:0;}
+.pr{display:flex;justify-content:space-between;padding:0.65rem 0;border-bottom:1px solid var(--border);font-size:0.85rem;}
+.pr:last-child{border-bottom:none;}
+.pr-label{color:var(--muted);}
+.pr-val{font-weight:600;}
+.cv-section{margin-top:1.25rem;padding-top:1.25rem;border-top:1.5px solid var(--border);}
+.cv-upload-area{border:2px dashed var(--border);border-radius:10px;padding:1.25rem;text-align:center;cursor:pointer;transition:all 0.2s;}
+.cv-upload-area:hover{border-color:var(--p);background:rgba(108,99,255,0.03);}
+.cv-ok{font-size:0.78rem;color:var(--green);font-weight:600;margin-top:0.4rem;display:none;}
+.save-btn{background:linear-gradient(135deg,var(--p),var(--blue));color:#fff;padding:0.7rem 2rem;border:none;border-radius:50px;font-weight:700;font-size:0.85rem;cursor:pointer;margin-top:1rem;transition:all 0.3s;}
+.save-btn:hover{transform:translateY(-2px);}
+
+/* PROGRESS */
+.prog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.2rem;}
+.prog-card{background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:1.25rem;box-shadow:var(--sh);}
+.prog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;}
+.prog-title{font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:800;}
+.prog-pct{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:var(--p);}
+.prog-bar-bg{background:var(--bg3);border-radius:50px;height:8px;overflow:hidden;}
+.prog-bar-fill{height:100%;border-radius:50px;transition:width 1s ease;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="lb lb1"></div><div class="lb lb2"></div>
+  <div class="login-box">
+    <div class="login-logo">SDETAI</div>
+    <div class="login-sub">Student Portal — Sign In to Your Account</div>
+    <label>Student ID / Email</label>
+    <input type="text" id="l-user" placeholder="student@sdetai.in or Student ID">
+    <label>Password</label>
+    <input type="password" id="l-pass" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">🎓 Sign In</button>
+    <div class="login-err" id="l-err">❌ Invalid credentials. Please try again.</div>
+    <div class="login-back"><a href="index.html">← Back to SDETAI Website</a></div>
+    <div class="demo-hint">Demo: <strong>student@sdetai.in</strong> / <strong>sdetai123</strong></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <div class="top-nav">
+    <div class="top-logo">SDETAI</div>
+    <div class="top-right">
+      <div class="user-chip"><div class="user-av" id="nav-av">S</div><span id="nav-name">Student</span></div>
+      <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('schedule',this)">📅 Classes</button>
+      <button class="tab" onclick="showTab('progress',this)">📊 Progress</button>
+      <button class="tab" onclick="showTab('profile',this)">👤 My Profile</button>
+    </div>
+
+    <!-- SCHEDULE -->
+    <div class="section active" id="tab-schedule">
+      <div class="section-title">My Class Schedule</div>
+      <div class="section-sub">Upcoming and past classes — click Join to enter Google Meet</div>
+      <div class="schedule-grid" id="schedule-grid"></div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="section" id="tab-progress">
+      <div class="section-title">Course Progress</div>
+      <div class="section-sub">Track your module completion and learning journey</div>
+      <div class="prog-grid" id="prog-grid"></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="section" id="tab-profile">
+      <div class="section-title">My Profile</div>
+      <div class="section-sub">View and update your personal details</div>
+      <div class="profile-card">
+        <div class="profile-av-big" id="prof-av">S</div>
+        <div class="profile-name" id="prof-name">—</div>
+        <div class="profile-badge">🎓 QA Automation — 2026 Batch</div>
+        <div class="profile-rows">
+          <div class="pr"><span class="pr-label">Student ID</span><span class="pr-val" id="p-id">—</span></div>
+          <div class="pr"><span class="pr-label">Email</span><span class="pr-val" id="p-email">—</span></div>
+          <div class="pr"><span class="pr-label">Phone</span><span class="pr-val" id="p-phone">—</span></div>
+          <div class="pr"><span class="pr-label">Course</span><span class="pr-val">Full Stack QA Master</span></div>
+          <div class="pr"><span class="pr-label">Batch</span><span class="pr-val">2026 — Batch A</span></div>
+          <div class="pr"><span class="pr-label">Status</span><span class="pr-val" style="color:var(--green);">✅ Active</span></div>
+        </div>
+        <div class="cv-section">
+          <div style="font-family:'Syne',sans-serif;font-size:0.92rem;font-weight:800;margin-bottom:0.75rem;">📄 Upload / Update CV</div>
+          <div class="cv-upload-area" onclick="document.getElementById('cv-input').click()">
+            <div style="font-size:1.5rem;margin-bottom:0.3rem;">📎</div>
+            <div style="font-size:0.8rem;color:var(--muted);">Click to upload your CV <span style="color:var(--p);font-weight:700;">(PDF)</span></div>
+            <div class="cv-ok" id="cv-ok-msg"></div>
+          </div>
+          <input type="file" id="cv-input" accept=".pdf,.doc,.docx" style="display:none" onchange="handleCVUpload(this)">
+          <button class="save-btn" onclick="saveProfile()">💾 Save Profile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Demo student accounts
+const STUDENTS = {
+  'student@sdetai.in': { pass:'sdetai123', name:'Demo Student', id:'SDET-2026-001', phone:'+91 98765 00000' },
+  'karthik@sdetai.in': { pass:'karthik123', name:'Karthik Rajan', id:'SDET-2026-002', phone:'+91 98765 43210' },
+};
+
+let currentStudent = null;
+
+function doLogin(){
+  const user = document.getElementById('l-user').value.trim().toLowerCase();
+  const pass = document.getElementById('l-pass').value;
+  const found = STUDENTS[user];
+  if(found && found.pass === pass){
+    currentStudent = { ...found, email: user };
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    loadDashboard();
+  } else {
+    document.getElementById('l-err').style.display = 'block';
+  }
+}
+
+function doLogout(){
+  currentStudent = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('l-pass').value = '';
+  document.getElementById('l-err').style.display = 'none';
+}
+
+function loadDashboard(){
+  const s = currentStudent;
+  const initials = s.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('nav-av').textContent = initials;
+  document.getElementById('nav-name').textContent = s.name;
+  document.getElementById('prof-av').textContent = initials;
+  document.getElementById('prof-name').textContent = s.name;
+  document.getElementById('p-id').textContent = s.id;
+  document.getElementById('p-email').textContent = s.email;
+  document.getElementById('p-phone').textContent = s.phone;
+  renderSchedule();
+  renderProgress();
+}
+
+function showTab(id, el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+// Load classes from admin-uploaded schedule
+function getClasses(){
+  return JSON.parse(localStorage.getItem('sdetai_classes') || JSON.stringify(DEMO_CLASSES));
+}
+
+const DEMO_CLASSES = [
+  { id:1, module:'Module 1: Testing Fundamentals', topic:'SDLC & STLC Overview', date:'2026-02-24', time:'10:00 AM', duration:'2 hrs', trainer:'Jaisriram D', meetLink:'https://meet.google.com/demo-class-1', status:'upcoming' },
+  { id:2, module:'Module 1: Testing Fundamentals', topic:'Manual Testing Techniques', date:'2026-02-26', time:'10:00 AM', duration:'2 hrs', trainer:'Leo Praveen', meetLink:'https://meet.google.com/demo-class-2', status:'upcoming' },
+  { id:3, module:'Module 2: Programming', topic:'Java OOP Concepts', date:'2026-02-28', time:'11:00 AM', duration:'2.5 hrs', trainer:'Jaisriram D', meetLink:'https://meet.google.com/demo-class-3', status:'upcoming' },
+  { id:4, module:'Module 3: Web Automation', topic:'Selenium WebDriver Basics', date:'2026-03-03', time:'10:00 AM', duration:'3 hrs', trainer:'Leo Praveen', meetLink:'https://meet.google.com/demo-class-4', status:'upcoming' },
+  { id:5, module:'Orientation', topic:'Welcome & Course Overview', date:'2026-02-20', time:'10:00 AM', duration:'1 hr', trainer:'Jaisriram D', meetLink:'#', status:'completed' },
+];
+
+function renderSchedule(){
+  const classes = getClasses();
+  if(!classes.length){
+    document.getElementById('schedule-grid').innerHTML = `<div class="no-classes"><div class="icon">📅</div><p>No classes scheduled yet. Check back soon!</p></div>`;
+    return;
+  }
+  document.getElementById('schedule-grid').innerHTML = classes.map(c => {
+    const isCompleted = c.status === 'completed';
+    const isLive = c.status === 'live';
+    const statusClass = isCompleted ? 's-completed' : isLive ? 's-live' : 's-upcoming';
+    const statusLabel = isCompleted ? '✅ Completed' : isLive ? '🔴 LIVE NOW' : '📅 Upcoming';
+    const btnClass = (isCompleted || !c.meetLink || c.meetLink==='#') ? 'meet-btn disabled' : 'meet-btn';
+    const btnAttr = (isCompleted || !c.meetLink || c.meetLink==='#') ? '' : `href="${c.meetLink}" target="_blank"`;
+    return `
+      <div class="class-card">
+        <div class="class-top">
+          <div><div class="class-module">${c.module}</div><div class="class-topic">${c.topic}</div></div>
+          <span class="class-status ${statusClass}">${statusLabel}</span>
+        </div>
+        <div class="class-body">
+          <div class="class-detail">📅 <strong>${formatDate(c.date)}</strong></div>
+          <div class="class-detail">🕐 <strong>${c.time}</strong> &nbsp;|&nbsp; ⏱ ${c.duration}</div>
+          <div class="class-detail">👨‍🏫 Trainer: <strong>${c.trainer}</strong></div>
+          <a class="${btnClass}" ${btnAttr}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg>
+            ${isCompleted ? 'Class Completed' : isLive ? 'Join Now — LIVE' : 'Join Google Meet'}
+          </a>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function formatDate(d){
+  const date = new Date(d);
+  return date.toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+}
+
+const MODULES_PROG = [
+  {title:'Module 1: Testing Fundamentals', pct:100, color:'#6c63ff'},
+  {title:'Module 2: Programming for Automation', pct:80, color:'#4facfe'},
+  {title:'Module 3: Web Automation Testing', pct:45, color:'#00d4aa'},
+  {title:'Module 4: API Testing', pct:20, color:'#f093fb'},
+  {title:'Module 5: Mobile Testing', pct:0, color:'#ff9a3c'},
+  {title:'Module 6: Performance Testing', pct:0, color:'#43e97b'},
+  {title:'Module 7: Database Testing', pct:0, color:'#667eea'},
+  {title:'Module 8: Build & CI/CD Tools', pct:0, color:'#f77062'},
+  {title:'Module 9: Visual Testing', pct:0, color:'#ffd93d'},
+  {title:'Module 10: Project Management', pct:0, color:'#a18cd1'},
+];
+
+function renderProgress(){
+  document.getElementById('prog-grid').innerHTML = MODULES_PROG.map(m=>`
+    <div class="prog-card">
+      <div class="prog-top"><div class="prog-title">${m.title}</div><div class="prog-pct">${m.pct}%</div></div>
+      <div class="prog-bar-bg"><div class="prog-bar-fill" style="width:${m.pct}%;background:${m.color};"></div></div>
+    </div>
+  `).join('');
+}
+
+function handleCVUpload(input){
+  if(input.files.length>0){
+    const ok = document.getElementById('cv-ok-msg');
+    ok.textContent = '✅ '+input.files[0].name;
+    ok.style.display = 'block';
+    // Save CV info to student profile
+    const cvData = { name: input.files[0].name, uploaded: new Date().toLocaleDateString('en-IN') };
+    localStorage.setItem('sdetai_cv_'+currentStudent.id, JSON.stringify(cvData));
+  }
+}
+
+function saveProfile(){
+  alert('✅ Profile saved successfully!');
+}
+</script>
+</body>
+</html>

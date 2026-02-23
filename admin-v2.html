@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDETAI Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--p:#6c63ff;--blue:#4facfe;--green:#00d4aa;--orange:#ff9a3c;--red:#ff6b6b;--yellow:#ffd93d;--pink:#f093fb;--dark:#0a0a14;--dark2:#0e0e1c;--dark3:#141420;--card:#11111e;--border:#222235;--text:#eeeef8;--muted:#7777aa;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--dark);color:var(--text);min-height:100vh;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--p);border-radius:2px;}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;background:var(--dark);display:flex;align-items:center;justify-content:center;z-index:1000;}
+.login-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2.5rem;width:360px;text-align:center;}
+.login-logo{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--p);margin-bottom:0.25rem;}
+.login-sub{font-size:0.82rem;color:var(--muted);margin-bottom:2rem;}
+.login-box input{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:8px;padding:0.75rem 1rem;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.88rem;outline:none;transition:border-color 0.2s;margin-bottom:0.9rem;}
+.login-box input:focus{border-color:var(--p);}
+.login-btn{width:100%;background:linear-gradient(135deg,var(--p),var(--blue));color:#fff;padding:0.85rem;border:none;border-radius:8px;font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:800;cursor:pointer;transition:all 0.3s;}
+.login-btn:hover{opacity:0.9;}
+.login-err{color:var(--red);font-size:0.78rem;margin-top:0.5rem;display:none;}
+.demo-hint{font-size:0.72rem;color:var(--muted);margin-top:0.75rem;}
+
+/* LAYOUT */
+#app{display:none;min-height:100vh;display:none;}
+.sidebar{position:fixed;top:0;left:0;width:230px;height:100vh;background:var(--dark2);border-right:1px solid var(--border);padding:1.25rem 0;display:flex;flex-direction:column;z-index:100;}
+.sidebar-logo{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--p);padding:0 1.25rem 1.25rem;border-bottom:1px solid var(--border);}
+.sidebar-logo span{color:var(--text);font-size:0.55rem;letter-spacing:2px;font-weight:400;display:block;margin-top:0.1rem;}
+.nav-sec{padding:1rem 0.85rem 0;}
+.nav-sec-lbl{font-size:0.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:0 0.5rem;margin-bottom:0.4rem;}
+.nav-item{display:flex;align-items:center;gap:0.7rem;padding:0.6rem 0.75rem;border-radius:8px;cursor:pointer;transition:all 0.2s;margin-bottom:0.15rem;font-size:0.85rem;color:var(--muted);border:none;background:none;width:100%;text-align:left;}
+.nav-item:hover{background:rgba(255,255,255,0.04);color:var(--text);}
+.nav-item.active{background:rgba(108,99,255,0.12);color:var(--p);}
+.nav-badge{margin-left:auto;background:var(--p);color:#fff;font-size:0.6rem;font-weight:800;padding:0.15rem 0.45rem;border-radius:50px;}
+.sidebar-foot{margin-top:auto;padding:1rem 1.25rem;border-top:1px solid var(--border);}
+.admin-info{display:flex;align-items:center;gap:0.65rem;margin-bottom:0.65rem;}
+.admin-av{width:34px;height:34px;background:rgba(255,215,0,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;color:#ffd700;font-size:0.78rem;}
+.admin-nm{font-size:0.82rem;font-weight:600;}
+.admin-role{font-size:0.68rem;color:var(--muted);}
+.logout-btn{width:100%;background:rgba(255,71,87,0.08);color:var(--red);border:1px solid rgba(255,71,87,0.2);padding:0.45rem;border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.logout-btn:hover{background:rgba(255,71,87,0.15);}
+
+.main{margin-left:230px;padding:2rem;min-height:100vh;}
+.page{display:none;}.page.active{display:block;}
+.pg-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:0.3rem;}
+.pg-sub{color:var(--muted);font-size:0.85rem;margin-bottom:2rem;}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+.stat-c{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem;position:relative;overflow:hidden;}
+.stat-c::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.sc1::before{background:linear-gradient(90deg,var(--p),var(--blue));}
+.sc2::before{background:linear-gradient(90deg,var(--green),var(--blue));}
+.sc3::before{background:linear-gradient(90deg,var(--orange),var(--yellow));}
+.sc4::before{background:linear-gradient(90deg,var(--pink),var(--red));}
+.stat-ic{font-size:1.4rem;margin-bottom:0.4rem;}
+.stat-n{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;}
+.stat-l{font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+
+/* CARD */
+.adm-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:1.5rem;}
+.adm-card-head{padding:1.1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;}
+.adm-card-head h3{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:800;}
+.adm-card-body{padding:1.5rem;}
+
+/* FORM */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+.fg{margin-bottom:1rem;}
+.fg label{display:block;font-size:0.72rem;font-weight:700;color:var(--muted);margin-bottom:0.35rem;text-transform:uppercase;letter-spacing:0.5px;}
+.fg input,.fg select,.fg textarea{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:8px;padding:0.7rem 1rem;color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.85rem;outline:none;transition:border-color 0.2s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--p);}
+.fg select option{background:var(--dark2);}
+.fg textarea{resize:vertical;min-height:80px;}
+.btn-p{background:linear-gradient(135deg,var(--p),var(--blue));color:#fff;padding:0.7rem 1.75rem;border:none;border-radius:8px;font-family:'Syne',sans-serif;font-size:0.85rem;font-weight:800;cursor:pointer;transition:all 0.3s;}
+.btn-p:hover{opacity:0.9;transform:translateY(-1px);}
+.btn-sm{background:rgba(108,99,255,0.12);color:var(--p);border:1px solid rgba(108,99,255,0.25);padding:0.3rem 0.8rem;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.btn-sm:hover{background:rgba(108,99,255,0.2);}
+.btn-red{background:rgba(255,71,87,0.1);color:var(--red);border:1px solid rgba(255,71,87,0.2);padding:0.3rem 0.8rem;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.btn-red:hover{background:rgba(255,71,87,0.18);}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;}
+th{padding:0.8rem 1.25rem;text-align:left;font-size:0.68rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:700;border-bottom:1px solid var(--border);background:rgba(255,255,255,0.01);}
+td{padding:0.85rem 1.25rem;font-size:0.82rem;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.015);}
+.av{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:0.7rem;flex-shrink:0;}
+.cell-name{display:flex;align-items:center;gap:0.65rem;}
+.name-main{font-weight:600;font-size:0.85rem;}
+.name-sub{font-size:0.72rem;color:var(--muted);}
+.badge{padding:0.18rem 0.65rem;border-radius:50px;font-size:0.68rem;font-weight:700;}
+.b-new{background:rgba(108,99,255,0.12);color:var(--p);}
+.b-rev{background:rgba(255,215,0,0.1);color:var(--yellow);}
+.b-con{background:rgba(0,212,170,0.1);color:var(--green);}
+.b-enr{background:rgba(108,99,255,0.2);color:#a78bfa;}
+.b-up{background:rgba(108,99,255,0.1);color:var(--p);}
+.b-live{background:rgba(255,71,87,0.12);color:var(--red);}
+.b-done{background:rgba(0,212,170,0.1);color:var(--green);}
+
+/* SCHEDULE FORM */
+.meet-form{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+@media(max-width:900px){.stats-row{grid-template-columns:1fr 1fr;}.meet-form{grid-template-columns:1fr;}}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);z-index:500;display:none;align-items:center;justify-content:center;padding:2rem;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--dark2);border:1px solid var(--border);border-radius:16px;width:100%;max-width:560px;max-height:80vh;overflow-y:auto;}
+.modal-head{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.modal-head h3{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;}
+.modal-close{background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;}
+.modal-close:hover{color:var(--text);}
+.modal-body{padding:1.5rem;}
+.det-row{display:flex;justify-content:space-between;padding:0.6rem 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:0.83rem;}
+.det-row:last-child{border-bottom:none;}
+.det-label{color:var(--muted);}
+.det-val{font-weight:600;text-align:right;max-width:280px;}
+.status-sel{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:0.35rem 0.7rem;color:var(--text);font-size:0.8rem;outline:none;cursor:pointer;}
+.modal-actions{display:flex;gap:0.75rem;margin-top:1.25rem;}
+.m-btn{flex:1;padding:0.65rem;border:none;border-radius:8px;font-weight:700;font-size:0.85rem;cursor:pointer;}
+.m-btn.save{background:var(--p);color:#fff;}
+.m-btn.cancel{background:rgba(255,255,255,0.05);color:var(--muted);border:1px solid var(--border);}
+
+/* AUTO REPLY */
+.reply-preview{background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:1.25rem;font-size:0.82rem;line-height:1.7;color:var(--muted);font-style:italic;}
+.success-toast{position:fixed;bottom:2rem;right:2rem;background:var(--green);color:#fff;padding:0.85rem 1.5rem;border-radius:10px;font-weight:700;font-size:0.85rem;z-index:999;display:none;box-shadow:0 8px 25px rgba(0,212,170,0.3);}
+.empty-st{text-align:center;padding:3rem;color:var(--muted);}
+.empty-st .ei{font-size:2.5rem;margin-bottom:0.75rem;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">SDETAI</div>
+    <div class="login-sub">Admin Panel — Secure Access</div>
+    <input type="text" id="l-u" placeholder="Admin Username" value="admin">
+    <input type="password" id="l-p" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">🔐 Login</button>
+    <div class="login-err" id="l-err">❌ Invalid credentials</div>
+    <div class="demo-hint">admin / sdetai@2026</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">SDETAI <span>ADMIN PANEL</span></div>
+    <div class="nav-sec">
+      <div class="nav-sec-lbl">Main</div>
+      <button class="nav-item active" onclick="showPage('dashboard',this)">📊 Dashboard</button>
+      <button class="nav-item" onclick="showPage('enquiries',this)">📋 Enquiries <span class="nav-badge" id="enq-badge">0</span></button>
+      <button class="nav-item" onclick="showPage('schedule',this)">📅 Class Schedule</button>
+      <button class="nav-item" onclick="showPage('students',this)">🎓 Students</button>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-sec-lbl">Settings</div>
+      <button class="nav-item" onclick="showPage('autoreply',this)">📧 Auto Reply</button>
+    </div>
+    <div class="sidebar-foot">
+      <div class="admin-info">
+        <div class="admin-av">JD</div>
+        <div><div class="admin-nm">Jaisriram D</div><div class="admin-role">Super Admin</div></div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">⬅ Logout</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="pg-title">Welcome, Jaisriram 👋</div>
+      <div class="pg-sub">SDETAI Admin — 2026 Batch Management</div>
+      <div class="stats-row">
+        <div class="stat-c sc1"><div class="stat-ic">📋</div><div class="stat-n" id="st-total">0</div><div class="stat-l">Total Enquiries</div></div>
+        <div class="stat-c sc2"><div class="stat-ic">🆕</div><div class="stat-n" id="st-new">0</div><div class="stat-l">New Today</div></div>
+        <div class="stat-c sc3"><div class="stat-ic">📅</div><div class="stat-n" id="st-classes">0</div><div class="stat-l">Classes Scheduled</div></div>
+        <div class="stat-c sc4"><div class="stat-ic">📄</div><div class="stat-n" id="st-cv">0</div><div class="stat-l">CVs Uploaded</div></div>
+      </div>
+      <div class="adm-card">
+        <div class="adm-card-head"><h3>Recent Enquiries</h3><button class="btn-sm" onclick="showPage('enquiries',document.querySelector('.nav-item:nth-child(2)'))">View All</button></div>
+        <div id="recent-enq"></div>
+      </div>
+      <div class="adm-card">
+        <div class="adm-card-head"><h3>Upcoming Classes</h3><button class="btn-sm" onclick="showPage('schedule',document.querySelectorAll('.nav-item')[2])">Manage</button></div>
+        <div id="upcoming-classes"></div>
+      </div>
+    </div>
+
+    <!-- ENQUIRIES -->
+    <div class="page" id="page-enquiries">
+      <div class="pg-title">Student Enquiries 📋</div>
+      <div class="pg-sub">All enquiries with CV/Resume details</div>
+      <div class="adm-card">
+        <div class="adm-card-head">
+          <h3>All Enquiries</h3>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button class="btn-sm" id="f-all" onclick="filterEnq('all',this)">All</button>
+            <button class="btn-sm" id="f-new" onclick="filterEnq('new',this)">New</button>
+            <button class="btn-sm" id="f-rev" onclick="filterEnq('reviewed',this)">Reviewed</button>
+            <button class="btn-sm" id="f-con" onclick="filterEnq('contacted',this)">Contacted</button>
+            <button class="btn-sm" id="f-enr" onclick="filterEnq('enrolled',this)">Enrolled</button>
+            <button class="btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+          </div>
+        </div>
+        <div id="enq-table"></div>
+      </div>
+    </div>
+
+    <!-- SCHEDULE -->
+    <div class="page" id="page-schedule">
+      <div class="pg-title">Class Schedule 📅</div>
+      <div class="pg-sub">Add Google Meet classes — students see them in their portal</div>
+
+      <div class="adm-card">
+        <div class="adm-card-head"><h3>➕ Add New Class</h3></div>
+        <div class="adm-card-body">
+          <div class="meet-form">
+            <div class="fg"><label>Module *</label>
+              <select id="cls-module">
+                <option value="">— Select Module —</option>
+                <option>Module 1: Software Testing Fundamentals</option>
+                <option>Module 2: Core Programming for Automation</option>
+                <option>Module 3: Web Automation Testing</option>
+                <option>Module 4: API Automation Testing</option>
+                <option>Module 5: Mobile Automation Testing</option>
+                <option>Module 6: Performance Testing</option>
+                <option>Module 7: Database Testing</option>
+                <option>Module 8: Build & Project Tools</option>
+                <option>Module 9: Visual Testing Tools</option>
+                <option>Module 10: Project & Management Skills</option>
+                <option>Capstone Project</option>
+              </select>
+            </div>
+            <div class="fg"><label>Topic / Session Title *</label><input type="text" id="cls-topic" placeholder="e.g. Selenium WebDriver Basics"></div>
+            <div class="fg"><label>Date *</label><input type="date" id="cls-date"></div>
+            <div class="fg"><label>Time *</label><input type="time" id="cls-time"></div>
+            <div class="fg"><label>Duration</label><input type="text" id="cls-dur" placeholder="e.g. 2 hrs"></div>
+            <div class="fg"><label>Trainer</label>
+              <select id="cls-trainer">
+                <option>Jaisriram D</option>
+                <option>Leo Praveen</option>
+                <option>Raja Sekar</option>
+                <option>Ravi S</option>
+              </select>
+            </div>
+            <div class="fg" style="grid-column:1/-1"><label>Google Meet Link *</label><input type="url" id="cls-meet" placeholder="https://meet.google.com/xxx-xxxx-xxx"></div>
+            <div class="fg" style="grid-column:1/-1"><label>Notes (Optional)</label><textarea id="cls-notes" placeholder="Any special instructions for students..."></textarea></div>
+          </div>
+          <button class="btn-p" onclick="addClass()">📅 Add to Schedule</button>
+        </div>
+      </div>
+
+      <div class="adm-card">
+        <div class="adm-card-head"><h3>Scheduled Classes</h3></div>
+        <div id="classes-table"></div>
+      </div>
+    </div>
+
+    <!-- STUDENTS -->
+    <div class="page" id="page-students">
+      <div class="pg-title">Students 🎓</div>
+      <div class="pg-sub">Enrolled students and CV/document management</div>
+
+      <div class="adm-card">
+        <div class="adm-card-head"><h3>➕ Add Student Account</h3></div>
+        <div class="adm-card-body">
+          <div class="meet-form">
+            <div class="fg"><label>Full Name *</label><input type="text" id="st-name" placeholder="Student full name"></div>
+            <div class="fg"><label>Email *</label><input type="email" id="st-email" placeholder="student@email.com"></div>
+            <div class="fg"><label>Phone</label><input type="tel" id="st-phone" placeholder="+91 XXXXX XXXXX"></div>
+            <div class="fg"><label>Course</label>
+              <select id="st-course">
+                <option>Full Stack QA Automation & Testing Master Program</option>
+                <option>Playwright Automation</option>
+                <option>Selenium WebDriver</option>
+                <option>API Testing</option>
+              </select>
+            </div>
+            <div class="fg"><label>Password</label><input type="text" id="st-pass" placeholder="Set login password"></div>
+            <div class="fg"><label>Batch</label><input type="text" id="st-batch" value="2026 — Batch A"></div>
+          </div>
+          <button class="btn-p" onclick="addStudent()">🎓 Add Student</button>
+        </div>
+      </div>
+
+      <div class="adm-card">
+        <div class="adm-card-head"><h3>All Students</h3></div>
+        <div id="students-table"></div>
+      </div>
+    </div>
+
+    <!-- AUTO REPLY -->
+    <div class="page" id="page-autoreply">
+      <div class="pg-title">Auto Reply Settings 📧</div>
+      <div class="pg-sub">Configure the auto-reply sent when a student submits an enquiry</div>
+      <div class="adm-card">
+        <div class="adm-card-body">
+          <div class="fg"><label>Reply Subject</label><input type="text" id="ar-subject" value="Thank you for your enquiry — SDETAI"></div>
+          <div class="fg"><label>Reply Message</label>
+            <textarea id="ar-body" style="min-height:200px;">Dear {name},
+
+Thank you for your interest in SDETAI — Full Stack QA Automation & Testing Program!
+
+We have received your enquiry and our team will contact you within 24 hours to discuss your course options and answer any questions.
+
+📞 Our team will call you at: {phone}
+📧 Confirmation sent to: {email}
+📚 Course selected: {course}
+
+What happens next?
+1. Our counselor will call you within 24 hours
+2. You will receive the complete course brochure
+3. We will guide you through the enrollment process
+
+For urgent queries, contact us at:
+📧 helpdesk@sdetai.in
+📞 +91 7667418140
+🌐 sdetai.in
+
+We look forward to helping you build your QA career!
+
+Warm regards,
+SDETAI Team
+Tambaram, Chennai, Tamil Nadu</textarea>
+          </div>
+          <div style="margin-bottom:1rem;">
+            <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Preview (with sample data):</div>
+            <div class="reply-preview" id="ar-preview"></div>
+          </div>
+          <button class="btn-p" onclick="saveAutoReply()">💾 Save Auto Reply Settings</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal"><div class="modal-head"><h3 id="m-title">Details</h3><button class="modal-close" onclick="closeModal()">✕</button></div><div class="modal-body" id="m-body"></div></div>
+</div>
+
+<div class="success-toast" id="toast"></div>
+
+<script>
+const ADMIN_CREDS = {user:'admin',pass:'sdetai@2026'};
+
+// Demo enquiry data
+const DEMO_ENQ = [
+  {id:1001,name:'Karthik Rajan',email:'karthik@gmail.com',phone:'+91 98765 43210',course:'Full Stack QA Master Program',status:'new',date:'22/02/2026',time:'10:30 AM',cvUploaded:true,cvName:'Karthik_Resume.pdf',message:'Interested in placement support'},
+  {id:1002,name:'Priya Lakshmi',email:'priya@gmail.com',phone:'+91 87654 32109',course:'Playwright Automation',status:'reviewed',date:'21/02/2026',time:'2:15 PM',cvUploaded:true,cvName:'Priya_CV.pdf',message:'Currently working as manual tester'},
+  {id:1003,name:'Arun Kumar',email:'arun@gmail.com',phone:'+91 76543 21098',course:'Selenium WebDriver',status:'contacted',date:'20/02/2026',time:'11:00 AM',cvUploaded:false,cvName:'',message:''},
+  {id:1004,name:'Divya Bharath',email:'divya@gmail.com',phone:'+91 65432 10987',course:'API Testing',status:'enrolled',date:'19/02/2026',time:'9:00 AM',cvUploaded:true,cvName:'Divya_Resume.pdf',message:'EMI preferred'},
+];
+
+const DEMO_CLASSES = [
+  {id:1,module:'Module 1: Software Testing Fundamentals',topic:'SDLC & STLC Overview',date:'2026-02-24',time:'10:00',duration:'2 hrs',trainer:'Jaisriram D',meetLink:'https://meet.google.com/demo-1',notes:'',status:'upcoming'},
+  {id:2,module:'Module 1: Software Testing Fundamentals',topic:'Manual Testing Deep Dive',date:'2026-02-26',time:'10:00',duration:'2 hrs',trainer:'Leo Praveen',meetLink:'https://meet.google.com/demo-2',notes:'',status:'upcoming'},
+];
+
+let enqFilter = 'all';
+
+function getEnquiries(){ return [...DEMO_ENQ,...JSON.parse(localStorage.getItem('sdetai_enquiries')||'[]')]; }
+function getClasses(){ return JSON.parse(localStorage.getItem('sdetai_classes')||JSON.stringify(DEMO_CLASSES)); }
+function getStudents(){ return JSON.parse(localStorage.getItem('sdetai_students')||'[]'); }
+
+function doLogin(){
+  const u=document.getElementById('l-u').value.trim();
+  const p=document.getElementById('l-p').value;
+  if(u===ADMIN_CREDS.user&&p===ADMIN_CREDS.pass){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    refreshAll();
+    updateAutoReplyPreview();
+  } else {
+    document.getElementById('l-err').style.display='block';
+  }
+}
+function doLogout(){
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('l-p').value='';
+}
+
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  if(id==='enquiries') renderEnquiries();
+  if(id==='schedule') renderClasses();
+  if(id==='students') renderStudents();
+  if(id==='dashboard') refreshAll();
+}
+
+function refreshAll(){
+  const enqs=getEnquiries();
+  const classes=getClasses();
+  const newEnqs=enqs.filter(e=>e.status==='new');
+  const cvs=enqs.filter(e=>e.cvUploaded);
+  document.getElementById('st-total').textContent=enqs.length;
+  document.getElementById('st-new').textContent=newEnqs.length;
+  document.getElementById('st-classes').textContent=classes.length;
+  document.getElementById('st-cv').textContent=cvs.length;
+  document.getElementById('enq-badge').textContent=newEnqs.length;
+  renderRecentEnq(enqs.slice(-5).reverse());
+  renderUpcomingClasses(classes.filter(c=>c.status==='upcoming').slice(0,4));
+}
+
+const AV_COLORS=[
+  ['rgba(108,99,255,0.15)','#a78bfa'],['rgba(255,107,53,0.15)','#ff9a3c'],
+  ['rgba(0,212,170,0.15)','#00d4aa'],['rgba(255,215,0,0.12)','#ffd700'],
+  ['rgba(240,147,251,0.15)','#f093fb']
+];
+function initials(n){return n.split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);}
+function statusBadge(s){
+  const map={new:'b-new 🆕 New',reviewed:'b-rev 👀 Reviewed',contacted:'b-con 📞 Contacted',enrolled:'b-enr ✅ Enrolled'};
+  const v=map[s]||'b-new '+s; const parts=v.split(' '); const cls=parts[0]; const lbl=parts.slice(1).join(' ');
+  return `<span class="badge ${cls}">${lbl}</span>`;
+}
+
+function renderRecentEnq(data){
+  if(!data.length){document.getElementById('recent-enq').innerHTML='<div class="empty-st"><div class="ei">📭</div><p>No enquiries yet</p></div>';return;}
+  let h='<table><thead><tr><th>Student</th><th>Course</th><th>Date</th><th>Status</th><th>CV</th></tr></thead><tbody>';
+  data.forEach((e,i)=>{
+    const [bg,fc]=AV_COLORS[i%5];
+    h+=`<tr><td><div class="cell-name"><div class="av" style="background:${bg};color:${fc};">${initials(e.name)}</div><div><div class="name-main">${e.name}</div><div class="name-sub">${e.email}</div></div></div></td><td style="font-size:0.8rem;">${e.course}</td><td style="font-size:0.78rem;color:var(--muted);">${e.date}</td><td>${statusBadge(e.status)}</td><td>${e.cvUploaded?`<button class="btn-sm" onclick="viewEnq(${e.id})">📄 ${e.cvName}</button>`:`<span style="font-size:0.78rem;color:var(--muted);">—</span>`}</td></tr>`;
+  });
+  h+='</tbody></table>';
+  document.getElementById('recent-enq').innerHTML=h;
+}
+
+function renderUpcomingClasses(data){
+  if(!data.length){document.getElementById('upcoming-classes').innerHTML='<div class="empty-st"><div class="ei">📅</div><p>No upcoming classes. Add from Schedule page.</p></div>';return;}
+  let h='<table><thead><tr><th>Module</th><th>Topic</th><th>Date & Time</th><th>Trainer</th><th>Meet Link</th></tr></thead><tbody>';
+  data.forEach(c=>{
+    h+=`<tr><td style="font-size:0.8rem;font-weight:600;">${c.module}</td><td style="font-size:0.8rem;">${c.topic}</td><td style="font-size:0.78rem;color:var(--muted);">${formatDate(c.date)}<br>${formatTime(c.time)}</td><td style="font-size:0.8rem;">${c.trainer}</td><td><a href="${c.meetLink}" target="_blank" style="color:var(--blue);font-size:0.78rem;">🔗 Open Meet</a></td></tr>`;
+  });
+  h+='</tbody></table>';
+  document.getElementById('upcoming-classes').innerHTML=h;
+}
+
+function filterEnq(f,el){
+  enqFilter=f;
+  document.querySelectorAll('#page-enquiries .btn-sm').forEach(b=>b.style.background='rgba(108,99,255,0.12)');
+  el.style.background='var(--p)'; el.style.color='#fff';
+  renderEnquiries();
+}
+
+function renderEnquiries(){
+  let data=getEnquiries();
+  if(enqFilter!=='all') data=data.filter(e=>e.status===enqFilter);
+  if(!data.length){document.getElementById('enq-table').innerHTML='<div class="empty-st"><div class="ei">🔍</div><p>No results</p></div>';return;}
+  let h='<table><thead><tr><th>Student</th><th>Phone</th><th>Course</th><th>Date</th><th>Status</th><th>CV</th><th>Actions</th></tr></thead><tbody>';
+  data.forEach((e,i)=>{
+    const [bg,fc]=AV_COLORS[i%5];
+    h+=`<tr><td><div class="cell-name"><div class="av" style="background:${bg};color:${fc};">${initials(e.name)}</div><div><div class="name-main">${e.name}</div><div class="name-sub">${e.email}</div></div></div></td><td style="font-size:0.8rem;">${e.phone}</td><td style="font-size:0.78rem;">${e.course}</td><td style="font-size:0.75rem;color:var(--muted);">${e.date}<br>${e.time}</td><td>${statusBadge(e.status)}</td><td>${e.cvUploaded?`<button class="btn-sm" onclick="viewEnq(${e.id})">📄 CV</button>`:`<span style="font-size:0.75rem;color:var(--muted);">—</span>`}</td><td><button class="btn-sm" onclick="viewEnq(${e.id})">👁</button> <button class="btn-red" onclick="deleteEnq(${e.id})">🗑</button></td></tr>`;
+  });
+  h+='</tbody></table>';
+  document.getElementById('enq-table').innerHTML=h;
+}
+
+function viewEnq(id){
+  const all=getEnquiries();
+  const e=all.find(x=>x.id==id);
+  if(!e) return;
+  document.getElementById('m-title').textContent='📋 '+e.name;
+  document.getElementById('m-body').innerHTML=`
+    <div class="det-row"><span class="det-label">Name</span><span class="det-val">${e.name}</span></div>
+    <div class="det-row"><span class="det-label">Email</span><span class="det-val">${e.email}</span></div>
+    <div class="det-row"><span class="det-label">Phone</span><span class="det-val">${e.phone}</span></div>
+    <div class="det-row"><span class="det-label">Course</span><span class="det-val">${e.course}</span></div>
+    <div class="det-row"><span class="det-label">Applied</span><span class="det-val">${e.date} ${e.time}</span></div>
+    <div class="det-row"><span class="det-label">CV/Resume</span><span class="det-val">${e.cvUploaded?'✅ '+e.cvName:'❌ Not uploaded'}</span></div>
+    <div class="det-row"><span class="det-label">Message</span><span class="det-val">${e.message||'—'}</span></div>
+    <div class="det-row"><span class="det-label">Update Status</span><span class="det-val">
+      <select class="status-sel" onchange="updateEnqStatus(${e.id},this.value)">
+        <option value="new" ${e.status==='new'?'selected':''}>🆕 New</option>
+        <option value="reviewed" ${e.status==='reviewed'?'selected':''}>👀 Reviewed</option>
+        <option value="contacted" ${e.status==='contacted'?'selected':''}>📞 Contacted</option>
+        <option value="enrolled" ${e.status==='enrolled'?'selected':''}>✅ Enrolled</option>
+      </select>
+    </span></div>
+    <div class="modal-actions"><button class="m-btn save" onclick="closeModal()">Done</button><button class="m-btn cancel" onclick="closeModal()">Close</button></div>
+  `;
+  openModal();
+}
+
+function updateEnqStatus(id,status){
+  const stored=JSON.parse(localStorage.getItem('sdetai_enquiries')||'[]');
+  const idx=stored.findIndex(x=>x.id==id);
+  if(idx>=0){stored[idx].status=status;localStorage.setItem('sdetai_enquiries',JSON.stringify(stored));}
+  const di=DEMO_ENQ.findIndex(x=>x.id==id);
+  if(di>=0) DEMO_ENQ[di].status=status;
+  toast('Status updated!');
+  refreshAll();
+}
+
+function deleteEnq(id){
+  if(!confirm('Delete this enquiry?')) return;
+  const stored=JSON.parse(localStorage.getItem('sdetai_enquiries')||'[]');
+  localStorage.setItem('sdetai_enquiries',JSON.stringify(stored.filter(x=>x.id!=id)));
+  renderEnquiries();refreshAll();
+}
+
+function addClass(){
+  const module=document.getElementById('cls-module').value;
+  const topic=document.getElementById('cls-topic').value.trim();
+  const date=document.getElementById('cls-date').value;
+  const time=document.getElementById('cls-time').value;
+  const meet=document.getElementById('cls-meet').value.trim();
+  if(!module||!topic||!date||!time||!meet){alert('Please fill Module, Topic, Date, Time and Meet Link.');return;}
+  const cls={
+    id:Date.now(),module,topic,date,time,
+    duration:document.getElementById('cls-dur').value||'2 hrs',
+    trainer:document.getElementById('cls-trainer').value,
+    meetLink:meet,
+    notes:document.getElementById('cls-notes').value,
+    status:'upcoming'
+  };
+  const existing=JSON.parse(localStorage.getItem('sdetai_classes')||JSON.stringify(DEMO_CLASSES));
+  existing.push(cls);
+  localStorage.setItem('sdetai_classes',JSON.stringify(existing));
+  // Reset form
+  ['cls-module','cls-topic','cls-date','cls-time','cls-dur','cls-meet','cls-notes'].forEach(id=>document.getElementById(id).value='');
+  toast('✅ Class added! Students can now see it in their portal.');
+  renderClasses();refreshAll();
+}
+
+function renderClasses(){
+  const data=getClasses();
+  if(!data.length){document.getElementById('classes-table').innerHTML='<div class="empty-st"><div class="ei">📅</div><p>No classes added yet.</p></div>';return;}
+  let h='<table><thead><tr><th>Module</th><th>Topic</th><th>Date</th><th>Time</th><th>Trainer</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+  data.forEach(c=>{
+    const smap={upcoming:'b-up 📅 Upcoming',live:'b-live 🔴 Live',completed:'b-done ✅ Done'};
+    const sv=smap[c.status]||'b-up upcoming'; const sparts=sv.split(' '); const scls=sparts[0]; const slbl=sparts.slice(1).join(' ');
+    h+=`<tr><td style="font-size:0.8rem;font-weight:600;">${c.module}</td><td style="font-size:0.8rem;">${c.topic}</td><td style="font-size:0.78rem;">${formatDate(c.date)}</td><td style="font-size:0.78rem;">${formatTime(c.time)}</td><td style="font-size:0.8rem;">${c.trainer}</td><td><span class="badge ${scls}">${slbl}</span></td><td><a href="${c.meetLink}" target="_blank" class="btn-sm">🔗</a> <button class="btn-red" onclick="deleteClass(${c.id})">🗑</button></td></tr>`;
+  });
+  h+='</tbody></table>';
+  document.getElementById('classes-table').innerHTML=h;
+}
+
+function deleteClass(id){
+  if(!confirm('Delete this class?')) return;
+  const stored=JSON.parse(localStorage.getItem('sdetai_classes')||JSON.stringify(DEMO_CLASSES));
+  localStorage.setItem('sdetai_classes',JSON.stringify(stored.filter(c=>c.id!=id)));
+  renderClasses();refreshAll();
+}
+
+function addStudent(){
+  const name=document.getElementById('st-name').value.trim();
+  const email=document.getElementById('st-email').value.trim();
+  if(!name||!email){alert('Name and Email are required.');return;}
+  const s={
+    id:'SDET-2026-'+String(Date.now()).slice(-4),
+    name,email,
+    phone:document.getElementById('st-phone').value,
+    course:document.getElementById('st-course').value,
+    password:document.getElementById('st-pass').value||'sdetai123',
+    batch:document.getElementById('st-batch').value,
+    addedOn:new Date().toLocaleDateString('en-IN')
+  };
+  const ex=JSON.parse(localStorage.getItem('sdetai_students')||'[]');
+  ex.push(s);
+  localStorage.setItem('sdetai_students',JSON.stringify(ex));
+  ['st-name','st-email','st-phone','st-pass'].forEach(id=>document.getElementById(id).value='');
+  toast('✅ Student account created!');
+  renderStudents();
+}
+
+function renderStudents(){
+  const data=getStudents();
+  if(!data.length){document.getElementById('students-table').innerHTML='<div class="empty-st"><div class="ei">🎓</div><p>No students added yet. Add student accounts above.</p></div>';return;}
+  let h='<table><thead><tr><th>Student</th><th>Course</th><th>Batch</th><th>ID</th><th>Added</th><th>Actions</th></tr></thead><tbody>';
+  data.forEach((s,i)=>{
+    const [bg,fc]=AV_COLORS[i%5];
+    h+=`<tr><td><div class="cell-name"><div class="av" style="background:${bg};color:${fc};">${initials(s.name)}</div><div><div class="name-main">${s.name}</div><div class="name-sub">${s.email}</div></div></div></td><td style="font-size:0.78rem;">${s.course}</td><td style="font-size:0.78rem;">${s.batch}</td><td style="font-size:0.75rem;color:var(--muted);">${s.id}</td><td style="font-size:0.75rem;color:var(--muted);">${s.addedOn}</td><td><button class="btn-red" onclick="deleteStudent('${s.id}')">🗑</button></td></tr>`;
+  });
+  h+='</tbody></table>';
+  document.getElementById('students-table').innerHTML=h;
+}
+
+function deleteStudent(id){
+  if(!confirm('Remove this student?')) return;
+  const s=JSON.parse(localStorage.getItem('sdetai_students')||'[]');
+  localStorage.setItem('sdetai_students',JSON.stringify(s.filter(x=>x.id!==id)));
+  renderStudents();
+}
+
+function updateAutoReplyPreview(){
+  const body=document.getElementById('ar-body')?.value||'';
+  const preview=body.replace('{name}','Karthik Rajan').replace('{phone}','+91 98765 43210').replace('{email}','karthik@email.com').replace('{course}','Full Stack QA Master Program');
+  if(document.getElementById('ar-preview')) document.getElementById('ar-preview').textContent=preview;
+}
+
+function saveAutoReply(){
+  const subject=document.getElementById('ar-subject').value;
+  const body=document.getElementById('ar-body').value;
+  localStorage.setItem('sdetai_autoreply',JSON.stringify({subject,body}));
+  toast('✅ Auto reply settings saved!');
+}
+
+function formatDate(d){return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}
+function formatTime(t){const [h,m]=t.split(':');const hr=parseInt(h);const ampm=hr>=12?'PM':'AM';const h12=hr%12||12;return `${h12}:${m} ${ampm}`;}
+
+function exportCSV(){
+  const all=getEnquiries();
+  const rows=[['Name','Email','Phone','Course','Status','Date','CV']];
+  all.forEach(e=>rows.push([e.name,e.email,e.phone,e.course,e.status,e.date,e.cvUploaded?e.cvName:'No']));
+  const csv=rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='SDETAI_Enquiries_2026.csv';
+  a.click();
+}
+
+function openModal(){document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(){document.getElementById('modal').classList.remove('open');document.body.style.overflow='';}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+
+document.getElementById('ar-body')?.addEventListener('input',updateAutoReplyPreview);
+document.getElementById('modal')?.addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal();});
+</script>
+</body>
+</html>
